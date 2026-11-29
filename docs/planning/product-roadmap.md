@@ -57,3 +57,7 @@ Includes Stripe, subscriptions, plans, quotas, invoices, licensing, and tenant o
 Goal: help SMBs convert inquiries into scheduled work while reducing manual scheduling effort.
 
 Includes tenant calendars, bookable services, availability, conflict-safe appointments, public/customer booking, reminders, and calendar export.
+
+## Sprint 10 — Scheduling product experience
+
+Goal: deliver a usable, tenant-authenticated scheduling experience and verify real browser journeys before commercial rollout.
