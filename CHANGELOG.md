@@ -8,6 +8,8 @@ The format follows Keep a Changelog principles. Formal releases will use Semanti
 
 ### Added
 
+- Owner/admin scheduling configuration forms for calendar creation and updates, service creation and non-staff resources, with session-bound CSRF validation.
+
 - Staff scheduling workspace with calendar/date filtering, tenant authorization and calendar-local time presentation.
 
 - Dedicated `make test-sprint9` regression target and CI gate for scheduling, booking, reminders and calendar exports.
