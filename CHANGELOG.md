@@ -8,6 +8,8 @@ The format follows Keep a Changelog principles. Formal releases will use Semanti
 
 ### Added
 
+- Staff scheduling workspace with calendar/date filtering, tenant authorization and calendar-local time presentation.
+
 - Dedicated `make test-sprint9` regression target and CI gate for scheduling, booking, reminders and calendar exports.
 
 - Privacy-safe Sprint 9 ICS export and provider-neutral calendar integration boundary with tenant-scoped authorization, UTC event data, bounded opaque external references, and no OAuth/provider credential persistence.
