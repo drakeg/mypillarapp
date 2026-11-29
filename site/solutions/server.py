@@ -25,6 +25,7 @@ import portal_messaging
 import portal_tenancy
 import portal_views
 import scheduling_workspace
+import scheduling_config_views
 
 ROOT = Path('/app').resolve()
 INDEX = ROOT / 'index.html'
@@ -482,6 +483,15 @@ class Handler(BaseHTTPRequestHandler):
             if not user:
                 return redirect(self, '/login')
             return html_response(self, 200, tenant_auth.render_dashboard(user))
+        if path == scheduling_config_views.PATH:
+            user = context.user if context else None
+            if not user:
+                return redirect(self, '/login')
+            try:
+                body = scheduling_config_views.render(user, context.tenant.slug, get_cookie(self, tenant_auth.SESSION_COOKIE))
+            except PermissionError:
+                return html_response(self, 403, '<h1>Scheduling configuration denied</h1>')
+            return html_response(self, 200, body, {'Cache-Control': 'no-store'})
         if path == '/staff/scheduling':
             user = context.user if context else None
             if not user:
@@ -676,6 +686,17 @@ class Handler(BaseHTTPRequestHandler):
         if not allowed:
             return
 
+        if parsed.path == scheduling_config_views.PATH:
+            user = context.user if context else None
+            if not user:
+                return redirect(self, '/login')
+            try:
+                scheduling_config_views.submit(user, context.tenant.slug, get_cookie(self, tenant_auth.SESSION_COOKIE), payload)
+            except PermissionError:
+                return html_response(self, 403, '<h1>Scheduling configuration denied</h1>')
+            except (ValueError, TypeError, OverflowError):
+                return html_response(self, 400, '<h1>Invalid configuration</h1><p><a href="/staff/scheduling/config">Return to configuration</a></p>')
+            return redirect(self, scheduling_config_views.PATH)
         if parsed.path == '/register':
             password = str(payload.get('password', ''))
             confirm = str(payload.get('password_confirm', ''))
