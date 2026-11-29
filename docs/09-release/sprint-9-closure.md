@@ -1,6 +1,6 @@
 # Sprint 9 closure candidate — Bookings and Calendars
 
-Status: pending green closure PR and recorded merge baseline.
+Status: closed at repository/CI level. PR #131 passed Django Smoke Test and Terraform Validate and merged at `e1f31456b8fce3cba5d10704bf485cdb98e92a6b`. Browser and live integration acceptance remain separate.
 
 ## Delivered foundations
 - Tenant scheduling authorization and UTC/IANA timezone conversion.
