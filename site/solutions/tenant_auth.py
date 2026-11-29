@@ -708,6 +708,9 @@ def render_reset(token: str, message: str = '', error: bool = False) -> str:
 
 
 def render_dashboard(user: sqlite3.Row) -> str:
+    import scheduling_boundary
+    scope = scheduling_boundary.access_for(user['id'], user['organization_slug'])
+    scheduling_link = ('<p><a class="btn secondary" href="/staff/scheduling">Scheduling workspace</a></p>' if scope and scope.can_manage else '')
     counts, recent = _customer_activity(user)
     rows = ''.join(
         f'<li><a href="/account/conversations/{esc(row["token"])}"><strong>'
@@ -722,6 +725,7 @@ def render_dashboard(user: sqlite3.Row) -> str:
         f'<a href="/profile">Profile</a> · <a href="/logout">Sign out</a></p>'
         f'<h1>Welcome, {esc(user["first_name"])}</h1>'
         f'<p>Your account is active for <strong>{esc(user["organization_name"])}</strong>.</p>'
+        f'{scheduling_link}'
         f'<section class="dashboard-grid">'
         f'<a class="dash-card" href="/requests"><span>Requests</span><strong>{counts["requests"]}</strong></a>'
         f'<a class="dash-card" href="/conversations"><span>Conversations</span><strong>{counts["conversations"]}</strong></a>'

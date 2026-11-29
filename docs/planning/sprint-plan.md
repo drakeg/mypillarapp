@@ -164,7 +164,7 @@ See [Sprint 8 Closure Record](../09-release/sprint-8-closure.md).
 
 ## Sprint 9 status
 
-Sprint 9 — Bookings and Calendars is the active planning/implementation Sprint.
+Sprint 9 — Bookings and Calendars is closed at repository/CI level.
 
 ### Objective
 
@@ -178,4 +178,9 @@ See [Sprint 9 Plan — Bookings and Calendars](sprint-9-plan.md).
 
 S9-T11 — Sprint 9 regression and closure.
 
-The dedicated scheduling regression gate is required for closure. Full CI evidence and the merge baseline must be recorded before declaring the sprint closed. See [Sprint 9 closure candidate](../09-release/sprint-9-closure.md).
+PR #131 passed both workflows and merged at `e1f31456b8fce3cba5d10704bf485cdb98e92a6b`. See [Sprint 9 closure record](../09-release/sprint-9-closure.md).
+
+
+## Sprint 10 — Scheduling product experience
+
+Active task: S10-T01 — staff scheduling agenda. See [Sprint 10 plan](sprint-10-plan.md).
