@@ -24,6 +24,7 @@ import public_site_renderer
 import portal_messaging
 import portal_tenancy
 import portal_views
+import scheduling_workspace
 
 ROOT = Path('/app').resolve()
 INDEX = ROOT / 'index.html'
@@ -481,6 +482,22 @@ class Handler(BaseHTTPRequestHandler):
             if not user:
                 return redirect(self, '/login')
             return html_response(self, 200, tenant_auth.render_dashboard(user))
+        if path == '/staff/scheduling':
+            user = context.user if context else None
+            if not user:
+                return redirect(self, '/login')
+            try:
+                calendar = query.get('calendar', [''])[0]
+                body = scheduling_workspace.render(
+                    user, context.tenant.slug,
+                    calendar_id=int(calendar) if calendar else None,
+                    day=query.get('day', [None])[0],
+                )
+            except PermissionError:
+                return html_response(self, 403, '<h1>Scheduling access denied</h1>')
+            except (ValueError, OverflowError, OSError):
+                return html_response(self, 400, '<h1>Invalid scheduling filter</h1>')
+            return html_response(self, 200, body, {'Cache-Control': 'no-store'})
         if path == '/portal':
             user = context.user if context else None
             if not user:
