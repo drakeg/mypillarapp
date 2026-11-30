@@ -11,7 +11,7 @@ import scheduling_workspace as workspace
 class SchedulingWorkspaceTests(unittest.TestCase):
     def setUp(self):
         self.user = {'id': 5, 'organization_slug': 'solutions'}
-        self.scope = Row(user_id=5, organization_slug='solutions')
+        self.scope = Row(user_id=5, organization_slug='solutions', can_administer=False)
 
     def test_staff_agenda_escapes_names_and_displays_local_time(self):
         calendar = Row(id=1, name='<script>alert(1)</script>', timezone='UTC')

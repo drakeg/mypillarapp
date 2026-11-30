@@ -12,6 +12,7 @@ def render(user, organization_slug, *, calendar_id=None, day=None):
     scope = scheduling_boundary.require(user['id'], organization_slug, 'manage')
     if str(user['organization_slug']) != scope.organization_slug:
         raise PermissionError('Scheduling workspace access denied.')
+    config_link = ('<p><a href="/staff/scheduling/config">Configure calendars and services</a></p>' if scope.can_administer else '')
     now = tenant_auth.now()
     if day is None:
         day = datetime.fromtimestamp(now, timezone.utc).date().isoformat()
@@ -41,7 +42,7 @@ def render(user, organization_slug, *, calendar_id=None, day=None):
     return tenant_auth.page(
         'Scheduling workspace',
         '<p><a href="/dashboard">← Dashboard</a></p>'
-        '<h1>Scheduling workspace</h1><p>Staff appointment agenda. Filter by UTC date; appointment times are shown in the calendar timezone.</p>'
+        + config_link + '<h1>Scheduling workspace</h1><p>Staff appointment agenda. Filter by UTC date; appointment times are shown in the calendar timezone.</p>'
         '<form method="get" action="/staff/scheduling" class="contact-panel">'
         f'<label>UTC date<input type="date" name="day" value="{escape(day)}" required></label>'
         f'<label>Calendar<select name="calendar">{options}</select></label>'

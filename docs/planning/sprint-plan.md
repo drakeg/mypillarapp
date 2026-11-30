@@ -183,4 +183,4 @@ PR #131 passed both workflows and merged at `e1f31456b8fce3cba5d10704bf485cdb98e
 
 ## Sprint 10 — Scheduling product experience
 
-Active task: S10-T01 — staff scheduling agenda. See [Sprint 10 plan](sprint-10-plan.md).
+Active task: S10-T02 — owner/admin scheduling configuration. See [Sprint 10 plan](sprint-10-plan.md).
