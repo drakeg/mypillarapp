@@ -27,16 +27,9 @@ def _fmt_timestamp(value: object) -> str:
         return ''
 
 
-def _page(title: str, content: str) -> str:
-    return (
-        '<!doctype html><html><head>'
-        f'<title>{_esc(title)} - Customer Portal</title>'
-        '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        '<link rel="stylesheet" href="/assets/styles.css">'
-        '</head><body class="conversation-page">'
-        f'<main class="conversation-shell">{content}</main>'
-        '</body></html>'
-    )
+def _page(title: str, content: str, *, organization_slug: str) -> str:
+    import application_branding
+    return application_branding.page(title, content, organization_slug=organization_slug)
 
 
 def _nav() -> str:
