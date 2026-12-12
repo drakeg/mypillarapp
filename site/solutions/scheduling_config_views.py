@@ -68,7 +68,7 @@ def render(user, organization_slug, session):
                         + '<label>Kind<select name="kind"><option>room</option><option>equipment</option><option>other</option></select></label>'))
     return tenant_auth.page('Scheduling configuration',
         '<p><a href="/staff/scheduling">← Scheduling workspace</a></p>'
-        '<h1>Scheduling configuration</h1>' + ''.join(sections))
+        '<h1>Scheduling configuration</h1>' + ''.join(sections), organization_slug=scope.organization_slug)
 
 
 def submit(user, organization_slug, session, payload):
