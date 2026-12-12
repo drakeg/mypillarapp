@@ -508,8 +508,9 @@ def clear_session_cookie() -> str:
     return f'{SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0'
 
 
-def page(title: str, content: str) -> str:
-    return f'''<!doctype html><html><head><title>{esc(title)} - Mad Mallard Platform</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/assets/styles.css"></head><body class="conversation-page"><main class="conversation-shell">{content}</main></body></html>'''
+def page(title: str, content: str, *, organization_slug: str | None = None) -> str:
+    import application_branding
+    return application_branding.page(title, content, organization_slug=organization_slug)
 
 
 def _customer_activity(user: sqlite3.Row) -> tuple[dict[str, int], list[sqlite3.Row]]:
@@ -607,7 +608,7 @@ def render_customer_history(user: sqlite3.Row, kind: str) -> str:
         f'<h1>{title}</h1>'
         f'<p>Activity associated with {esc(user["email"])}.</p>'
         f'<section class="inbox-list">{rows}</section>',
-    )
+     organization_slug=user['organization_slug'])
 
 
 def render_customer_conversation(user: sqlite3.Row, token: str) -> str | None:
@@ -650,7 +651,7 @@ def render_customer_conversation(user: sqlite3.Row, token: str) -> str | None:
         f'{{"Content-Type":"application/json"}},body:JSON.stringify({{body}})}});'
         f'if(r.ok){{location.reload();}}else{{status.textContent="Message could not be sent.";}}}});'
         f'</script>',
-    )
+     organization_slug=user['organization_slug'])
 
 
 def update_profile(user_id: int, first_name: str, last_name: str, email: str) -> tuple[bool, str]:
@@ -683,7 +684,7 @@ def change_password(user_id: int, current_password: str, new_password: str) -> t
 
 def render_profile(user: sqlite3.Row, message: str = '', error: bool = False) -> str:
     notice = f'<p class="{"error" if error else "muted"}">{esc(message)}</p>' if message else ''
-    return page('Profile', f'''<p><a href="/dashboard">← Dashboard</a> · <a href="/logout">Sign out</a></p><h1>Profile</h1>{notice}<section class="contact-panel"><h2>Account details</h2><form method="post" action="/profile"><input type="hidden" name="action" value="profile"><label>First name<input name="first_name" value="{esc(user["first_name"])}" required></label><label>Last name<input name="last_name" value="{esc(user["last_name"])}" required></label><label>Email<input type="email" name="email" value="{esc(user["email"])}" required></label><button class="btn primary" type="submit">Save profile</button></form></section><section class="contact-panel"><h2>Change password</h2><p class="muted">Changing your password signs out every customer session.</p><form method="post" action="/profile"><input type="hidden" name="action" value="password"><label>Current password<input type="password" name="current_password" required></label><label>New password<input type="password" name="password" minlength="12" required></label><label>Confirm new password<input type="password" name="password_confirm" minlength="12" required></label><button class="btn primary" type="submit">Change password</button></form></section>''')
+    return page('Profile', f'''<p><a href="/dashboard">← Dashboard</a> · <a href="/logout">Sign out</a></p><h1>Profile</h1>{notice}<section class="contact-panel"><h2>Account details</h2><form method="post" action="/profile"><input type="hidden" name="action" value="profile"><label>First name<input name="first_name" value="{esc(user["first_name"])}" required></label><label>Last name<input name="last_name" value="{esc(user["last_name"])}" required></label><label>Email<input type="email" name="email" value="{esc(user["email"])}" required></label><button class="btn primary" type="submit">Save profile</button></form></section><section class="contact-panel"><h2>Change password</h2><p class="muted">Changing your password signs out every customer session.</p><form method="post" action="/profile"><input type="hidden" name="action" value="password"><label>Current password<input type="password" name="current_password" required></label><label>New password<input type="password" name="password" minlength="12" required></label><label>Confirm new password<input type="password" name="password_confirm" minlength="12" required></label><button class="btn primary" type="submit">Change password</button></form></section>''', organization_slug=user['organization_slug'])
 
 
 def render_register(message: str = '', error: bool = False) -> str:
@@ -740,4 +741,4 @@ def render_dashboard(user: sqlite3.Row) -> str:
         f'<p><strong>Role:</strong> {esc(user["role"]).title()}</p>'
         f'<p><strong>Business:</strong> {esc(user["organization_name"])}</p>'
         f'<p><a class="btn secondary" href="/profile">Manage profile</a></p></section>',
-    )
+     organization_slug=user['organization_slug'])
