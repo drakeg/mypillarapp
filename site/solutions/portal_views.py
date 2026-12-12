@@ -27,16 +27,9 @@ def _fmt_timestamp(value: object) -> str:
         return ''
 
 
-def _page(title: str, content: str) -> str:
-    return (
-        '<!doctype html><html><head>'
-        f'<title>{_esc(title)} - Customer Portal</title>'
-        '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        '<link rel="stylesheet" href="/assets/styles.css">'
-        '</head><body class="conversation-page">'
-        f'<main class="conversation-shell">{content}</main>'
-        '</body></html>'
-    )
+def _page(title: str, content: str, *, organization_slug: str) -> str:
+    import application_branding
+    return application_branding.page(title, content, organization_slug=organization_slug)
 
 
 def _nav() -> str:
@@ -112,7 +105,7 @@ def render_dashboard(user) -> str:
         + f'<ul>{recent_rows}</ul>'
         + '<p><a href="/portal/history">View complete service history</a></p>'
         + '</section>',
-    )
+     organization_slug=scope.organization_slug)
 
 
 def render_project(user, project_id: int) -> str | None:
@@ -154,7 +147,7 @@ def render_project(user, project_id: int) -> str | None:
         + f'<ul>{ticket_rows}</ul></section>'
         + '<section class="contact-panel"><h2>Files</h2>'
         + f'<ul>{file_rows}</ul></section>',
-    )
+     organization_slug=scope.organization_slug)
 
 
 def render_ticket(user, ticket_id: int) -> str | None:
@@ -187,7 +180,7 @@ def render_ticket(user, ticket_id: int) -> str | None:
         + f'<p>{project_link}</p>'
         + '<section class="contact-panel"><h2>Files</h2>'
         + f'<ul>{file_rows}</ul></section>',
-    )
+     organization_slug=scope.organization_slug)
 
 
 def render_file(user, file_id: int) -> str | None:
@@ -208,7 +201,7 @@ def render_file(user, file_id: int) -> str | None:
         + f'<h1>{_esc(file.name)}</h1>'
         + f'<p><strong>Type:</strong> {_esc(file.mime_type or "Not specified")}</p>'
         + source,
-    )
+     organization_slug=scope.organization_slug)
 
 
 def render_notifications(user) -> str:
@@ -230,7 +223,7 @@ def render_notifications(user) -> str:
     return _page(
         'Notifications',
         _nav() + '<h1>Notifications</h1>' + rows,
-    )
+     organization_slug=scope.organization_slug)
 
 
 def render_history(user) -> str:
@@ -246,7 +239,7 @@ def render_history(user) -> str:
         '</article>'
         for item in items
     ) or '<section class="contact-panel"><p>No service history yet.</p></section>'
-    return _page('Service History', _nav() + '<h1>Service History</h1>' + rows)
+    return _page('Service History', _nav() + '<h1>Service History</h1>' + rows, organization_slug=scope.organization_slug)
 
 
 def render_messages(user) -> str:
@@ -261,7 +254,7 @@ def render_messages(user) -> str:
         '</article>'
         for row in conversations
     ) or '<section class="contact-panel"><p>No conversations yet.</p></section>'
-    return _page('Messages', _nav() + '<h1>Messages</h1>' + rows)
+    return _page('Messages', _nav() + '<h1>Messages</h1>' + rows, organization_slug=scope.organization_slug)
 
 
 def render_conversation(user, token: str) -> str | None:
@@ -294,4 +287,4 @@ def render_conversation(user, token: str) -> str | None:
         + '{method:"POST",headers:{"Content-Type":"application/json"},'
         + 'body:JSON.stringify({body})});if(r.ok){location.reload();}'
         + 'else{status.textContent="Message could not be sent.";}});</script>',
-    )
+     organization_slug=scope.organization_slug)

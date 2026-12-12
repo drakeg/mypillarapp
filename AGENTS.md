@@ -50,3 +50,7 @@ Every implementation change must identify:
 - Route exploratory questions and ideas to Discussions; use Issues for confirmed defects and actionable work.
 - Preserve `SUPPORT.md` and README community links when repository structure changes.
 - Never place secrets, tokens, private customer data, or vulnerability details in public community templates.
+
+## White-label acceptance standard
+
+Every customer-facing module must inherit the resolved tenant identity from the existing database-backed branding settings. Do not introduce a parallel branding store, hardcode developer branding in navigation or headers, or use another tenant as fallback. Use neutral identity when no tenant is resolved. Preserve license notices and stable integration identifiers. Review third-party components for consistent branding, navigation, authentication and license obligations before adoption. Test two distinct tenants and unsafe branding inputs. Track remaining gaps explicitly; do not claim full white-label support until deployed journeys are verified.
