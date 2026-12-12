@@ -191,7 +191,7 @@ def sync_payload(
         'start_at': appointment.start_at,
         'end_at': appointment.end_at,
         'summary': service.name,
-        'description': 'Scheduled through Mad Mallard Platform',
+        'description': 'Scheduled appointment',
     }
 
 
@@ -203,7 +203,7 @@ def _calendar_document(
     lines = [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
-        'PRODID:-//Mad Mallard Platform//Bookings//EN',
+        'PRODID:-//Business Scheduling//Calendar Export//EN',
         'CALSCALE:GREGORIAN',
         f'X-WR-CALNAME:{_escape_text(calendar_name)}',
     ]
@@ -225,7 +225,7 @@ def _event_lines(
         f'DTSTART:{_utc_stamp(appointment.start_at)}',
         f'DTEND:{_utc_stamp(appointment.end_at)}',
         f'SUMMARY:{_escape_text(service_name)}',
-        'DESCRIPTION:Scheduled through Mad Mallard Platform',
+        'DESCRIPTION:Scheduled appointment',
         f'STATUS:{_ics_status(appointment.status)}',
         f'SEQUENCE:{max(0, int(appointment.updated_at) - int(appointment.created_at))}',
         'END:VEVENT',
