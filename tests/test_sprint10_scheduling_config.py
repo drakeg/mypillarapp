@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'site' / 'solutions'))
 import scheduling_config_views as views
+import tenant_branding
 
 
 class ConfigurationTests(unittest.TestCase):
@@ -43,6 +44,7 @@ class ConfigurationTests(unittest.TestCase):
 
     def test_empty_form_contains_session_token(self):
         with patch.object(views.scheduling_boundary, 'require', return_value=self.scope), \
+             patch.object(tenant_branding, 'get_branding', return_value=None), \
              patch.object(views.scheduling_calendars, 'list_calendars', return_value=[]):
             body = views.render(self.user, 'solutions', 'session-a')
         self.assertIn(views.token('session-a'), body)

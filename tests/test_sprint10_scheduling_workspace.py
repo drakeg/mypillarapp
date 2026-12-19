@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'site' / 'solutions'))
 import scheduling_workspace as workspace
+import tenant_branding
 
 
 class SchedulingWorkspaceTests(unittest.TestCase):
@@ -18,6 +19,7 @@ class SchedulingWorkspaceTests(unittest.TestCase):
         appointment = Row(id=7, calendar_id=1, start_at=1767261600,
                           end_at=1767265200, status='confirmed')
         with patch.object(workspace.scheduling_boundary, 'require', return_value=self.scope) as auth, \
+             patch.object(tenant_branding, 'get_branding', return_value=None), \
              patch.object(workspace.scheduling_admin, 'overview', return_value=Row(calendars=[calendar], appointments=[appointment])) as overview:
             body = workspace.render(self.user, 'solutions', calendar_id=1, day='2026-01-01')
         auth.assert_called_once_with(5, 'solutions', 'manage')
@@ -44,6 +46,7 @@ class SchedulingWorkspaceTests(unittest.TestCase):
 
     def test_empty_schedule_and_invalid_date(self):
         with patch.object(workspace.scheduling_boundary, 'require', return_value=self.scope), \
+             patch.object(tenant_branding, 'get_branding', return_value=None), \
              patch.object(workspace.scheduling_admin, 'overview', return_value=Row(calendars=[], appointments=[])):
             self.assertIn('No appointments for this date', workspace.render(self.user, 'solutions', day='2026-01-01'))
             with self.assertRaises(ValueError):

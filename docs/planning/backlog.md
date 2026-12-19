@@ -33,3 +33,8 @@
 ## Backlog rule
 
 A backlog item does not become implementation scope until assigned to an approved Sprint.
+
+## White-label follow-up (P0 acceptance requirement)
+
+- Audit administrative shells, notifications, invoices/quotes/reports, favicon, typography and external integration presentation.
+- Verify two distinct tenant brands in deployed browser journeys and preserve required upstream licensing.

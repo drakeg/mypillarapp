@@ -10,3 +10,7 @@ Goal: make the scheduling foundations usable by small businesses.
 - S10-T06: LAN Docker browser smoke tests, usability fixes, release acceptance and rollback.
 
 Acceptance: preserve Sprint 1–9 gates; verify session and tenant isolation, accessible forms, no customer data leakage, and real booking workflows. No live provider credentials or paid services required. Do not declare production readiness from unit tests alone.
+
+## Approved scope adjustment — white-label foundation
+
+P0 cross-cutting requirement: use existing tenant branding for authenticated workspace, portal and authentication pages; neutral fallback; preserve stable calendar identifiers. Follow-up: administration, email, PDFs, favicon, theme coverage, and integration audit. Scheduling tasks remain in scope.

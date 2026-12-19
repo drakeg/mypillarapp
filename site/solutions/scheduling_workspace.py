@@ -49,4 +49,5 @@ def render(user, organization_slug, *, calendar_id=None, day=None):
         '<button class="btn primary" type="submit">Show appointments</button></form>'
         f'<p>{len(rows)} appointments</p>'
         + (''.join(rows) or '<section class="contact-panel">No appointments for this date.</section>'),
+        organization_slug=scope.organization_slug,
     )

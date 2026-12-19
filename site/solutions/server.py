@@ -458,17 +458,17 @@ class Handler(BaseHTTPRequestHandler):
             if len(parts) >= 3:
                 return self.render_feedback(parts[1], parts[2])
         if path == '/register':
-            return html_response(self, 200, tenant_auth.render_register())
+            return html_response(self, 200, tenant_auth.render_register(organization_slug=context.tenant.slug if context and context.tenant else None))
         if path == '/login':
             user = context.user if context else None
             if user:
                 return redirect(self, '/dashboard')
-            return html_response(self, 200, tenant_auth.render_login())
+            return html_response(self, 200, tenant_auth.render_login(organization_slug=context.tenant.slug if context and context.tenant else None))
         if path == '/logout':
             tenant_auth.logout_session(get_cookie(self, tenant_auth.SESSION_COOKIE))
             return redirect(self, '/login', {'Set-Cookie': tenant_auth.clear_session_cookie()})
         if path == '/forgot-password':
-            return html_response(self, 200, tenant_auth.render_forgot())
+            return html_response(self, 200, tenant_auth.render_forgot(organization_slug=context.tenant.slug if context and context.tenant else None))
         if path.startswith('/verify-email/'):
             token = path.rstrip('/').split('/')[-1]
             ok, message, session = tenant_auth.verify_email(token)
@@ -477,7 +477,7 @@ class Handler(BaseHTTPRequestHandler):
             return html_response(self, 400, tenant_auth.page('Email Verification', f'<h1>Verification failed</h1><p>{esc(message)}</p><p><a href="/login">Sign in</a></p>'))
         if path.startswith('/reset-password/'):
             token = path.rstrip('/').split('/')[-1]
-            return html_response(self, 200, tenant_auth.render_reset(token))
+            return html_response(self, 200, tenant_auth.render_reset(token, organization_slug=context.tenant.slug if context and context.tenant else None))
         if path == '/dashboard':
             user = context.user if context else None
             if not user:
@@ -701,7 +701,7 @@ class Handler(BaseHTTPRequestHandler):
             password = str(payload.get('password', ''))
             confirm = str(payload.get('password_confirm', ''))
             if password != confirm:
-                return html_response(self, 400, tenant_auth.render_register('Passwords do not match.', True))
+                return html_response(self, 400, tenant_auth.render_register('Passwords do not match.', True, organization_slug=context.tenant.slug if context and context.tenant else None))
             ok, message = tenant_auth.register_user(
                 organization_slug=context.tenant.slug,
                 first_name=str(payload.get('first_name', '')).strip(),
@@ -732,24 +732,24 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 tenant_auth.logout_session(session)
                 message = 'Invalid email or password.'
-            return html_response(self, 403, tenant_auth.render_login(message, True))
+            return html_response(self, 403, tenant_auth.render_login(message, True, organization_slug=context.tenant.slug if context and context.tenant else None))
         if parsed.path == '/forgot-password':
             tenant_auth.request_password_reset(
                 str(payload.get('email', '')),
                 organization_slug=context.tenant.slug,
                 public_host=context.host,
             )
-            return html_response(self, 200, tenant_auth.render_forgot('If an active account exists for that email, a reset link has been sent.'))
+            return html_response(self, 200, tenant_auth.render_forgot('If an active account exists for that email, a reset link has been sent.', organization_slug=context.tenant.slug if context and context.tenant else None))
         if parsed.path.startswith('/reset-password/'):
             token = parsed.path.rstrip('/').split('/')[-1]
             password = str(payload.get('password', ''))
             confirm = str(payload.get('password_confirm', ''))
             if password != confirm:
-                return html_response(self, 400, tenant_auth.render_reset(token, 'Passwords do not match.', True))
+                return html_response(self, 400, tenant_auth.render_reset(token, 'Passwords do not match.', True, organization_slug=context.tenant.slug if context and context.tenant else None))
             ok, message = tenant_auth.reset_password(token, password)
             if ok:
                 return html_response(self, 200, tenant_auth.page('Password Changed', f'<h1>Password changed</h1><p>{esc(message)}</p><p><a href="/login">Sign in</a></p>'))
-            return html_response(self, 400, tenant_auth.render_reset(token, message, True))
+            return html_response(self, 400, tenant_auth.render_reset(token, message, True, organization_slug=context.tenant.slug if context and context.tenant else None))
         if parsed.path == '/profile':
             session_token = get_cookie(self, tenant_auth.SESSION_COOKIE)
             user = context.user if context else None
