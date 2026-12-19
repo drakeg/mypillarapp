@@ -8,6 +8,8 @@ The format follows Keep a Changelog principles. Formal releases will use Semanti
 
 ### Added
 
+- Tenant owner/admin self-service branding settings with persisted identity, logo/favicon, accessible primary button contrast, tagline and support email, tenant-specific account email subjects, and host-scoped registration.
+
 - Owner/admin scheduling configuration forms for calendar creation and updates, service creation and non-staff resources, with session-bound CSRF validation.
 
 - Staff scheduling workspace with calendar/date filtering, tenant authorization and calendar-local time presentation.

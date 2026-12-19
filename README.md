@@ -10,7 +10,7 @@ Mad Mallard Platform is a low-cost, self-hosted business operating platform incu
 
 ## Current status
 
-Sprint 8 — Billing and Commercialization is complete at the repository/CI level. Sprints 1–8 are protected compatibility baselines, including tenant-safe plans, subscriptions, Stripe boundaries, invoices, quotas, billing administration, and operational recovery controls.
+Sprints 1–9 are protected repository/CI compatibility baselines, including tenant-safe billing and scheduling foundations. Sprint 10 is adding the scheduling product experience and customer-controlled branding.
 
 The current system includes:
 
@@ -88,6 +88,11 @@ MADMALLARD_ADMIN_COOKIE_SECURE=true
 ```
 
 The container listens on port `8000`; `APP_PORT` controls the host-side published port.
+
+
+## Tenant branding
+
+Sign in on the tenant's configured domain as an owner or admin, then open **Branding settings** from the dashboard. Configure display name, tagline, a publicly accessible HTTPS logo URL, primary and secondary colors, and support email. Settings are persisted per organization and used in the account, portal and scheduling shell; the logo is also used as its browser icon. Registration and account email subjects use the current tenant. The separate site-specific branding overrides and platform email sending configuration are not changed by this editor. The MIT/developer attribution remains in the footer.
 
 
 ## Community and support

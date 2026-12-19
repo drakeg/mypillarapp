@@ -27,15 +27,20 @@ class TenantBranding:
 def _valid_url(value: str) -> bool:
     if not value:
         return True
-    parsed = urlsplit(value)
-    return parsed.scheme in {'http', 'https'} and bool(parsed.netloc)
+    if any(c.isspace() or ord(c) < 32 for c in value) or '\\' in value:
+        return False
+    try:
+        parsed = urlsplit(value)
+        return (parsed.scheme in {'http', 'https'} and bool(parsed.hostname)
+                and parsed.username is None and parsed.password is None)
+    except ValueError:
+        return False
 
 
 def _valid_email(value: str) -> bool:
     if not value:
         return True
-    local, separator, domain = value.partition('@')
-    return bool(local and separator and domain and '.' in domain)
+    return bool(re.fullmatch(r'[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+', value)) and not any(ord(c) < 32 for c in value)
 
 
 def branding_values(
@@ -59,7 +64,7 @@ def branding_values(
 
 def validate_branding(**kwargs) -> tuple[bool, str]:
     values = branding_values(**kwargs)
-    if not values['site_name']:
+    if not values['site_name'] or any(ord(c) < 32 for c in values['site_name']):
         return False, 'Site name is required.'
     if not _HEX_COLOR.fullmatch(values['primary_color']):
         return False, 'Primary color must be a six-digit hex color.'

@@ -38,3 +38,5 @@ A backlog item does not become implementation scope until assigned to an approve
 
 - Audit administrative shells, notifications, invoices/quotes/reports, favicon, typography and external integration presentation.
 - Verify two distinct tenant brands in deployed browser journeys and preserve required upstream licensing.
+
+- Remaining white-label scope after self-service settings: verify public-site overrides, legacy platform administration and request messaging, tenant-verified sender identity, billing/quote/report exports, and deployed browser journeys. The organization branding editor does not change site-specific overrides or SMTP credentials.
