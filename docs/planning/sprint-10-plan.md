@@ -22,3 +22,10 @@ P0 cross-cutting requirement: use existing tenant branding for authenticated wor
 - Registration is host-scoped and never lists unrelated tenants; account completion/error screens and account email subjects use resolved tenant identity.
 - Acceptance: real request-handler tests with SQLite and two hosts, unauthorized/foreign sessions, malformed image URLs, blank optional fields, persisted settings, and mocked verification/reset emails.
 - Still pending: public-site override reconciliation, legacy global admin and messaging surfaces, verified tenant email sender identity, PDFs/exports, full integration audit, and deployed browser acceptance. Continue S10-T03 availability/blackouts.
+
+### S10-T03 — resource availability and blackout editor
+
+- Tenant owner/admin manages weekly availability and dated blackout intervals for existing calendar resources using `/staff/scheduling/config`.
+- Times are entered in the calendar's IANA timezone; blackout timestamps are converted to UTC for the existing scheduling engine.
+- Resource ownership, membership role and session-bound form CSRF remain enforced. Existing overlap, range and active-resource constraints are retained.
+- Acceptance: focused UI submission tests for valid weekly intervals, local-to-UTC conversion, CSRF rejection, foreign-resource rejection and invalid DST/time input; full Django regression gates. No new schema or paid dependencies.
