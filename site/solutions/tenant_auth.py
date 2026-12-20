@@ -317,8 +317,10 @@ def register_user(*, organization_slug: str, first_name: str, last_name: str, em
         token = _new_token(conn, user_id, 'verify_email', 60 * 60 * 24)
         conn.commit()
     verify_url = public_url(f'/verify-email/{quote(token)}', public_host)
+    from application_branding import name_for_email
+    brand_name = name_for_email(organization_slug)
     messaging.send_email(
-        'Verify your Mad Mallard Platform account',
+        f'Verify your {brand_name} account',
         f'Hello {first_name},\n\nVerify your account:\n{verify_url}\n\nThis link expires in 24 hours.',
         f'<p>Hello {esc(first_name)},</p><p>Verify your account:</p><p><a href="{esc(verify_url)}">Verify email address</a></p><p>This link expires in 24 hours.</p>',
         email,
@@ -473,8 +475,10 @@ def request_password_reset(email: str, organization_slug: str = '', public_host:
         token = _new_token(conn, int(user['id']), 'reset_password', 60 * 60)
         conn.commit()
     reset_url = public_url(f'/reset-password/{quote(token)}', public_host)
+    from application_branding import name_for_email
+    brand_name = name_for_email(organization_slug)
     messaging.send_email(
-        'Reset your Mad Mallard Platform password',
+        f'Reset your {brand_name} password',
         f'Reset your password:\n{reset_url}\n\nThis link expires in one hour.',
         f'<p>Reset your password:</p><p><a href="{esc(reset_url)}">Choose a new password</a></p><p>This link expires in one hour.</p>',
         email,
@@ -688,9 +692,8 @@ def render_profile(user: sqlite3.Row, message: str = '', error: bool = False) ->
 
 
 def render_register(message: str = '', error: bool = False, *, organization_slug: str | None = None) -> str:
-    options = ''.join(f'<option value="{esc(o["slug"])}">{esc(o["name"])}</option>' for o in list_organizations())
     notice = f'<p class="{"error" if error else "muted"}">{esc(message)}</p>' if message else ''
-    return page('Register', f'''<p><a href="/">← Site</a></p><h1>Create an account</h1><p>Register for the business you work with.</p>{notice}<form method="post" action="/register" class="contact-panel"><label>Business<select name="organization" required>{options}</select></label><label>First name<input name="first_name" required></label><label>Last name<input name="last_name" required></label><label>Email<input type="email" name="email" autocomplete="email" required></label><label>Password<input type="password" name="password" autocomplete="new-password" minlength="12" required></label><label>Confirm password<input type="password" name="password_confirm" autocomplete="new-password" minlength="12" required></label><button class="btn primary" type="submit">Create account</button></form><p>Already registered? <a href="/login">Sign in</a>.</p>''', organization_slug=organization_slug)
+    return page('Register', f'''<p><a href="/">← Site</a></p><h1>Create an account</h1>{notice}<form method="post" action="/register" class="contact-panel"><label>First name<input name="first_name" required></label><label>Last name<input name="last_name" required></label><label>Email<input type="email" name="email" autocomplete="email" required></label><label>Password<input type="password" name="password" autocomplete="new-password" minlength="12" required></label><label>Confirm password<input type="password" name="password_confirm" autocomplete="new-password" minlength="12" required></label><button class="btn primary" type="submit">Create account</button></form><p>Already registered? <a href="/login">Sign in</a>.</p>''', organization_slug=organization_slug)
 
 
 def render_login(message: str = '', error: bool = False, *, organization_slug: str | None = None) -> str:
@@ -710,6 +713,11 @@ def render_reset(token: str, message: str = '', error: bool = False, *, organiza
 
 def render_dashboard(user: sqlite3.Row) -> str:
     import scheduling_boundary
+    import branding_settings
+    from application_branding import identity
+    brand_name = identity(user['organization_slug']).site_name
+    brand_link = ('<p><a class="btn secondary" href="/staff/branding">Branding settings</a></p>'
+                  if branding_settings.can_edit(user, user['organization_slug']) else '')
     scope = scheduling_boundary.access_for(user['id'], user['organization_slug'])
     scheduling_link = ('<p><a class="btn secondary" href="/staff/scheduling">Scheduling workspace</a></p>' if scope and scope.can_manage else '')
     counts, recent = _customer_activity(user)
@@ -725,8 +733,8 @@ def render_dashboard(user: sqlite3.Row) -> str:
         f'<p><a href="/">← Site</a> · <a href="/portal">Customer Portal</a> · '
         f'<a href="/profile">Profile</a> · <a href="/logout">Sign out</a></p>'
         f'<h1>Welcome, {esc(user["first_name"])}</h1>'
-        f'<p>Your account is active for <strong>{esc(user["organization_name"])}</strong>.</p>'
-        f'{scheduling_link}'
+        f'<p>Your account is active for <strong>{esc(brand_name)}</strong>.</p>'
+        f'{scheduling_link}{brand_link}'
         f'<section class="dashboard-grid">'
         f'<a class="dash-card" href="/requests"><span>Requests</span><strong>{counts["requests"]}</strong></a>'
         f'<a class="dash-card" href="/conversations"><span>Conversations</span><strong>{counts["conversations"]}</strong></a>'
@@ -739,6 +747,6 @@ def render_dashboard(user: sqlite3.Row) -> str:
         f'<section class="contact-panel"><h2>Account</h2>'
         f'<p><strong>Email:</strong> {esc(user["email"])}</p>'
         f'<p><strong>Role:</strong> {esc(user["role"]).title()}</p>'
-        f'<p><strong>Business:</strong> {esc(user["organization_name"])}</p>'
+        f'<p><strong>Business:</strong> {esc(brand_name)}</p>'
         f'<p><a class="btn secondary" href="/profile">Manage profile</a></p></section>',
      organization_slug=user['organization_slug'])

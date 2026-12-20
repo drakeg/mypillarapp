@@ -26,6 +26,7 @@ import portal_tenancy
 import portal_views
 import scheduling_workspace
 import scheduling_config_views
+import branding_settings
 
 ROOT = Path('/app').resolve()
 INDEX = ROOT / 'index.html'
@@ -474,7 +475,7 @@ class Handler(BaseHTTPRequestHandler):
             ok, message, session = tenant_auth.verify_email(token)
             if ok:
                 return redirect(self, '/dashboard', {'Set-Cookie': tenant_auth.session_cookie(session)})
-            return html_response(self, 400, tenant_auth.page('Email Verification', f'<h1>Verification failed</h1><p>{esc(message)}</p><p><a href="/login">Sign in</a></p>'))
+            return html_response(self, 400, tenant_auth.page('Email Verification', f'<h1>Verification failed</h1><p>{esc(message)}</p><p><a href="/login">Sign in</a></p>', organization_slug=context.tenant.slug))
         if path.startswith('/reset-password/'):
             token = path.rstrip('/').split('/')[-1]
             return html_response(self, 200, tenant_auth.render_reset(token, organization_slug=context.tenant.slug if context and context.tenant else None))
@@ -483,6 +484,15 @@ class Handler(BaseHTTPRequestHandler):
             if not user:
                 return redirect(self, '/login')
             return html_response(self, 200, tenant_auth.render_dashboard(user))
+        if path == branding_settings.PATH:
+            user = context.user if context else None
+            if not user:
+                return redirect(self, '/login')
+            try:
+                body = branding_settings.render(user, context.tenant.slug, get_cookie(self, tenant_auth.SESSION_COOKIE))
+            except PermissionError:
+                return html_response(self, 403, '<h1>Branding access denied</h1>')
+            return html_response(self, 200, body, {'Cache-Control': 'no-store'})
         if path == scheduling_config_views.PATH:
             user = context.user if context else None
             if not user:
@@ -610,6 +620,7 @@ class Handler(BaseHTTPRequestHandler):
                         '<h1>Conversation not found</h1>'
                         '<p>The requested conversation is unavailable.</p>'
                         '<p><a href="/dashboard">Return to dashboard</a></p>',
+                        organization_slug=context.tenant.slug,
                     ),
                 )
             return html_response(self, 200, body)
@@ -686,6 +697,17 @@ class Handler(BaseHTTPRequestHandler):
         if not allowed:
             return
 
+        if parsed.path == branding_settings.PATH:
+            user = context.user if context else None
+            if not user:
+                return redirect(self, '/login')
+            session = get_cookie(self, tenant_auth.SESSION_COOKIE)
+            try:
+                ok, message = branding_settings.submit(user, context.tenant.slug, session, payload)
+                body = branding_settings.render(user, context.tenant.slug, session, message, not ok)
+            except PermissionError:
+                return html_response(self, 403, '<h1>Branding access denied</h1>')
+            return html_response(self, 200 if ok else 400, body, {'Cache-Control': 'no-store'})
         if parsed.path == scheduling_config_views.PATH:
             user = context.user if context else None
             if not user:
@@ -711,7 +733,7 @@ class Handler(BaseHTTPRequestHandler):
                 public_host=context.host,
             )
             status = 200 if ok else 400
-            body = tenant_auth.page('Registration', f'<h1>{"Check your email" if ok else "Registration failed"}</h1><p>{esc(message)}</p><p><a href="/login">Sign in</a></p>') if ok else tenant_auth.render_register(message, True)
+            body = tenant_auth.page('Registration', f'<h1>{"Check your email" if ok else "Registration failed"}</h1><p>{esc(message)}</p><p><a href="/login">Sign in</a></p>', organization_slug=context.tenant.slug) if ok else tenant_auth.render_register(message, True, organization_slug=context.tenant.slug)
             return html_response(self, status, body)
         if parsed.path == '/login':
             ok, message, session = tenant_auth.login_user(
@@ -748,7 +770,7 @@ class Handler(BaseHTTPRequestHandler):
                 return html_response(self, 400, tenant_auth.render_reset(token, 'Passwords do not match.', True, organization_slug=context.tenant.slug if context and context.tenant else None))
             ok, message = tenant_auth.reset_password(token, password)
             if ok:
-                return html_response(self, 200, tenant_auth.page('Password Changed', f'<h1>Password changed</h1><p>{esc(message)}</p><p><a href="/login">Sign in</a></p>'))
+                return html_response(self, 200, tenant_auth.page('Password Changed', f'<h1>Password changed</h1><p>{esc(message)}</p><p><a href="/login">Sign in</a></p>', organization_slug=context.tenant.slug))
             return html_response(self, 400, tenant_auth.render_reset(token, message, True, organization_slug=context.tenant.slug if context and context.tenant else None))
         if parsed.path == '/profile':
             session_token = get_cookie(self, tenant_auth.SESSION_COOKIE)
