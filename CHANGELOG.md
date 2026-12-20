@@ -8,6 +8,10 @@ The format follows Keep a Changelog principles. Formal releases will use Semanti
 
 ### Added
 
+
+- Sprint 10 scheduling configuration UI for weekly resource availability and calendar-local blackout creation, backed by existing tenant-safe scheduling services.
+
+
 - Tenant owner/admin self-service branding settings with persisted identity, logo/favicon, accessible primary button contrast, tagline and support email, tenant-specific account email subjects, and host-scoped registration.
 
 - Owner/admin scheduling configuration forms for calendar creation and updates, service creation and non-staff resources, with session-bound CSRF validation.
