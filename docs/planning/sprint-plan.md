@@ -184,3 +184,5 @@ PR #131 passed both workflows and merged at `e1f31456b8fce3cba5d10704bf485cdb98e
 ## Sprint 10 — Scheduling product experience
 
 Active task: S10-T02 — owner/admin scheduling configuration. See [Sprint 10 plan](sprint-10-plan.md).
+
+Sprint 10 progress: S10-T03 availability/blackout management implemented on a feature branch, subject to CI and review. Continue S10-T04 public booking screens after regression validation.
